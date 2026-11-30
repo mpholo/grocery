@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Recommend
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,6 +62,7 @@ import com.mpholo.project.grocery.android.ui.StateContent
 fun MonthsScreen(
     onMonthClick: (MonthSummary) -> Unit,
     onProductsClick: () -> Unit,
+    onRecommendationsClick: () -> Unit = {},
     isSuperadmin: Boolean = false,
     onPendingClick: () -> Unit = {},
     onLogout: () -> Unit = {},
@@ -104,6 +106,9 @@ fun MonthsScreen(
                         IconButton(onClick = onPendingClick) {
                             Icon(Icons.Filled.Group, contentDescription = "Pending users")
                         }
+                    }
+                    IconButton(onClick = onRecommendationsClick) {
+                        Icon(Icons.Filled.Recommend, contentDescription = "Recommendations")
                     }
                     IconButton(onClick = onProductsClick) {
                         Icon(Icons.Filled.Inventory2, contentDescription = "Products")

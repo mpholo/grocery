@@ -44,6 +44,10 @@ public class User implements UserDetails {
     private LocalDateTime activationTokenExpires;
     private LocalDateTime createdDate;
 
+    // Whether the user receives shared product recommendations (opt-out).
+    @Column(columnDefinition = "boolean default true")
+    private boolean receiveRecommendations = true;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonIgnore
     private Set<UserRole> userRoles = new HashSet<>();
@@ -78,6 +82,14 @@ public class User implements UserDetails {
 
     public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
+    }
+
+    public boolean isReceiveRecommendations() {
+        return receiveRecommendations;
+    }
+
+    public void setReceiveRecommendations(boolean receiveRecommendations) {
+        this.receiveRecommendations = receiveRecommendations;
     }
 
 

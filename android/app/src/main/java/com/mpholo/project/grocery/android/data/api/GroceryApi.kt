@@ -8,6 +8,9 @@ import com.mpholo.project.grocery.android.data.model.GroceryItemPatchRequest
 import com.mpholo.project.grocery.android.data.model.MonthSummary
 import com.mpholo.project.grocery.android.data.model.Product
 import com.mpholo.project.grocery.android.data.model.ProductListResponse
+import com.mpholo.project.grocery.android.data.model.RecPreferences
+import com.mpholo.project.grocery.android.data.model.Recommendation
+import com.mpholo.project.grocery.android.data.model.ShareRequest
 import com.mpholo.project.grocery.android.data.model.UpdateBudgetRequest
 import retrofit2.Response
 import retrofit2.http.Body
@@ -66,4 +69,20 @@ interface GroceryApi {
 
     @DELETE("api/v1/products/{id}")
     suspend fun deleteProduct(@Path("id") productId: Int): Response<Unit>
+
+    // ---- Recommendations ----
+    @GET("api/recommendations")
+    suspend fun getRecommendations(): List<Recommendation>
+
+    @POST("api/recommendations")
+    suspend fun shareRecommendation(@Body body: ShareRequest): Recommendation
+
+    @POST("api/recommendations/{id}/add-to-products")
+    suspend fun addRecommendationToProducts(@Path("id") id: Int): Product
+
+    @GET("api/recommendations/preferences")
+    suspend fun getRecPreferences(): RecPreferences
+
+    @PUT("api/recommendations/preferences")
+    suspend fun setRecPreferences(@Query("receive") receive: Boolean): Response<Unit>
 }

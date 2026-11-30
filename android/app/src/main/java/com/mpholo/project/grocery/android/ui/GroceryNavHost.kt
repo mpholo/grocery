@@ -15,11 +15,13 @@ import com.mpholo.project.grocery.android.ui.auth.AuthFlow
 import com.mpholo.project.grocery.android.ui.items.ItemsScreen
 import com.mpholo.project.grocery.android.ui.months.MonthsScreen
 import com.mpholo.project.grocery.android.ui.products.ProductsScreen
+import com.mpholo.project.grocery.android.ui.recommendations.RecommendationsScreen
 
 private object Routes {
     const val MONTHS = "months"
     const val PRODUCTS = "products"
     const val PENDING = "pending"
+    const val RECOMMENDATIONS = "recommendations"
     const val ITEMS = "items/{monthlyGroceryId}?title={title}&budget={budget}"
     fun items(monthlyGroceryId: Int, title: String, budget: Double) =
         "items/$monthlyGroceryId?title=${Uri.encode(title)}&budget=$budget"
@@ -45,6 +47,7 @@ fun GroceryNavHost() {
                     navController.navigate(Routes.items(month.monthlyGroceryId, title, month.budgetAmount))
                 },
                 onProductsClick = { navController.navigate(Routes.PRODUCTS) },
+                onRecommendationsClick = { navController.navigate(Routes.RECOMMENDATIONS) },
                 isSuperadmin = auth.isSuperadmin,
                 onPendingClick = { navController.navigate(Routes.PENDING) },
                 onLogout = { AppGraph.authRepository.logout() }
@@ -53,6 +56,10 @@ fun GroceryNavHost() {
 
         composable(Routes.PRODUCTS) {
             ProductsScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Routes.RECOMMENDATIONS) {
+            RecommendationsScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.PENDING) {

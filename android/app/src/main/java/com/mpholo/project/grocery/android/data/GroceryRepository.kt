@@ -10,6 +10,8 @@ import com.mpholo.project.grocery.android.data.model.GroceryItem
 import com.mpholo.project.grocery.android.data.model.GroceryItemPatchRequest
 import com.mpholo.project.grocery.android.data.model.MonthSummary
 import com.mpholo.project.grocery.android.data.model.Product
+import com.mpholo.project.grocery.android.data.model.Recommendation
+import com.mpholo.project.grocery.android.data.model.ShareRequest
 import com.mpholo.project.grocery.android.data.model.UpdateBudgetRequest
 import com.mpholo.project.grocery.android.data.sync.ConnectivityObserver
 
@@ -161,5 +163,20 @@ class GroceryRepository(
         if (!response.isSuccessful) {
             throw IllegalStateException("Delete failed (${response.code()})")
         }
+    }
+
+    // ---- Recommendations ----
+    suspend fun recommendations(): List<Recommendation> = api.getRecommendations()
+
+    suspend fun shareRecommendation(name: String, price: Double, store: String?, note: String?): Recommendation =
+        api.shareRecommendation(ShareRequest(name.trim(), price, store?.trim()?.ifBlank { null }, note?.trim()?.ifBlank { null }))
+
+    suspend fun addRecommendationToProducts(id: Int): Product = api.addRecommendationToProducts(id)
+
+    suspend fun receiveRecommendations(): Boolean = api.getRecPreferences().receiveRecommendations
+
+    suspend fun setReceiveRecommendations(receive: Boolean) {
+        val resp = api.setRecPreferences(receive)
+        if (!resp.isSuccessful) throw IllegalStateException("Failed to update preference (${resp.code()})")
     }
 }
