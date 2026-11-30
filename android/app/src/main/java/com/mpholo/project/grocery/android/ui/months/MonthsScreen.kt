@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -59,6 +61,9 @@ import com.mpholo.project.grocery.android.ui.StateContent
 fun MonthsScreen(
     onMonthClick: (MonthSummary) -> Unit,
     onProductsClick: () -> Unit,
+    isSuperadmin: Boolean = false,
+    onPendingClick: () -> Unit = {},
+    onLogout: () -> Unit = {},
     viewModel: MonthsViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -95,8 +100,16 @@ fun MonthsScreen(
             TopAppBar(
                 title = { Text("Monthly Groceries", fontWeight = FontWeight.SemiBold) },
                 actions = {
+                    if (isSuperadmin) {
+                        IconButton(onClick = onPendingClick) {
+                            Icon(Icons.Filled.Group, contentDescription = "Pending users")
+                        }
+                    }
                     IconButton(onClick = onProductsClick) {
                         Icon(Icons.Filled.Inventory2, contentDescription = "Products")
+                    }
+                    IconButton(onClick = onLogout) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Sign out")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

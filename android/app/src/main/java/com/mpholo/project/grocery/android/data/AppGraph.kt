@@ -1,6 +1,8 @@
 package com.mpholo.project.grocery.android.data
 
 import android.content.Context
+import com.mpholo.project.grocery.android.data.api.NetworkModule
+import com.mpholo.project.grocery.android.data.auth.TokenStore
 import com.mpholo.project.grocery.android.data.local.LocalStore
 import com.mpholo.project.grocery.android.data.sync.ConnectivityObserver
 import kotlinx.coroutines.CoroutineScope
@@ -20,7 +22,11 @@ object AppGraph {
         private set
     lateinit var connectivity: ConnectivityObserver
         private set
+    lateinit var tokenStore: TokenStore
+        private set
     lateinit var repository: GroceryRepository
+        private set
+    lateinit var authRepository: AuthRepository
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -29,7 +35,14 @@ object AppGraph {
         if (::repository.isInitialized) return
         store = LocalStore(context.applicationContext)
         connectivity = ConnectivityObserver(context.applicationContext)
+        tokenStore = TokenStore(context.applicationContext)
+
+        // Wire the network layer to the session before any API is built/used.
+        NetworkModule.tokenProvider = { tokenStore.token() }
+        NetworkModule.onUnauthorized = { tokenStore.clear() }
+
         repository = GroceryRepository()
+        authRepository = AuthRepository()
 
         // Flush the moment connectivity returns (drop the initial value; react to changes).
         scope.launch {
