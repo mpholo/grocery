@@ -15,7 +15,9 @@ COPY grocery-web/pom.xml grocery-web/
 COPY grocery-data grocery-data
 COPY grocery-web grocery-web
 
-RUN mvn -B -ntp -pl grocery-web -am clean package -DskipTests
+# Build the app jar. Tests are a CI concern, not part of the prod image build,
+# so skip compiling/running them here (maven.test.skip, not just skipTests).
+RUN mvn -B -ntp -pl grocery-web -am clean package -Dmaven.test.skip=true
 
 # ----------------------------------------------------------------------------
 # Runtime stage: slim JRE only
