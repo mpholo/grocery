@@ -4,6 +4,8 @@ import com.mpholo.project.grocery.domain.Product;
 import com.mpholo.project.grocery.mapper.ProductMapper;
 import com.mpholo.project.grocery.model.ProductDTO;
 import com.mpholo.project.grocery.repositories.ProductRepository;
+import com.mpholo.project.grocery.security.domain.User;
+import com.mpholo.project.grocery.security.service.CurrentUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -16,6 +18,7 @@ import java.util.Optional;
 import static com.mpholo.project.grocery.util.ProductMappings.PRODUCTURL;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -29,19 +32,26 @@ class ProductServiceTest {
     @Mock
     ProductRepository productRepository;
 
+    @Mock
+    CurrentUserService currentUserService;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
 
-        productService = new ProductServiceImpl(productRepository,ProductMapper.INSTANCE);
+        productService = new ProductServiceImpl(productRepository, ProductMapper.INSTANCE, currentUserService);
 
+        User user = new User();
+        user.setUserId(1L);
+        when(currentUserService.requireCurrentUser()).thenReturn(user);
+        when(currentUserService.ownedByCurrent(any())).thenReturn(true);
     }
 
     @Test
     void getAllProducts() throws  Exception {
         //given
         List<Product> products = Arrays.asList(new Product(),new Product(),new Product());
-         when(productRepository.findAll()).thenReturn(products);
+         when(productRepository.findByOwner(any())).thenReturn(products);
 
         //when
          List<ProductDTO> productDTOS = productService.findAll();
@@ -57,7 +67,7 @@ class ProductServiceTest {
         Product product = new Product();
         product.setProductId(ID);
         product.setProductName(NAME);
-        when(productRepository.findByProductName(anyString())).thenReturn(Optional.of(product));
+        when(productRepository.findByOwnerAndProductName(any(), anyString())).thenReturn(Optional.of(product));
 
         //when
         ProductDTO productDTO = productService.findByProductName(NAME);
@@ -103,7 +113,7 @@ class ProductServiceTest {
         saveProduct.setProductId(productDto.getProductId());
         saveProduct.setProductName(productDto.getProductName());
 
-
+        when(productRepository.findById(ID)).thenReturn(Optional.of(saveProduct));
         when(productRepository.save(any(Product.class))).thenReturn(saveProduct);
 
         //when
@@ -127,7 +137,7 @@ class ProductServiceTest {
         saveProduct.setProductId(productDto.getProductId());
         saveProduct.setProductName(productDto.getProductName());
 
-
+        when(productRepository.findById(ID)).thenReturn(Optional.of(saveProduct));
         when(productRepository.save(any(Product.class))).thenReturn(saveProduct);
 
         //when
@@ -144,6 +154,7 @@ class ProductServiceTest {
 
         //given
         Integer idToDelete = Integer.valueOf(1);
+        when(productRepository.findById(idToDelete)).thenReturn(Optional.of(new Product()));
 
         //when
         productService.deleteById(idToDelete);

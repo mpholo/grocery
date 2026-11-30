@@ -5,6 +5,8 @@ import com.mpholo.project.grocery.mapper.MonthlyGroceryMapper;
 import com.mpholo.project.grocery.model.MonthlyGroceryDTO;
 import com.mpholo.project.grocery.repositories.GroceryItemRepository;
 import com.mpholo.project.grocery.repositories.MonthlyGroceryRepository;
+import com.mpholo.project.grocery.security.domain.User;
+import com.mpholo.project.grocery.security.service.CurrentUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -12,8 +14,10 @@ import org.mockito.MockitoAnnotations;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class MonthlyGroceryServiceImplTest {
@@ -30,13 +34,21 @@ class MonthlyGroceryServiceImplTest {
     @Mock
     GroceryItemRepository groceryItemRepository;
 
+    @Mock
+    CurrentUserService currentUserService;
+
 
     @BeforeEach
     void setUp() {
 
         MockitoAnnotations.initMocks(this);
 
-        monthlyGroceryService = new MonthlyGroceryServiceImpl(monthlyGroceryRepository, groceryItemRepository, MonthlyGroceryMapper.INSTACE);
+        monthlyGroceryService = new MonthlyGroceryServiceImpl(monthlyGroceryRepository, groceryItemRepository, MonthlyGroceryMapper.INSTACE, currentUserService);
+
+        User user = new User();
+        user.setUserId(1L);
+        when(currentUserService.requireCurrentUser()).thenReturn(user);
+        when(currentUserService.ownedByCurrent(any())).thenReturn(true);
     }
 
 
@@ -62,7 +74,7 @@ class MonthlyGroceryServiceImplTest {
         //given
         List<MonthlyGrocery> monthlyGroceryList = Arrays.asList(new MonthlyGrocery(),new MonthlyGrocery());
 
-        when(monthlyGroceryRepository.findAll()).thenReturn(monthlyGroceryList);
+        when(monthlyGroceryRepository.findByOwner(any())).thenReturn(monthlyGroceryList);
 
         //when
         List<MonthlyGroceryDTO> monthlyGroceryDTOS = monthlyGroceryService.findAll();
@@ -82,6 +94,7 @@ class MonthlyGroceryServiceImplTest {
         monthlyGrocery.setBudgetAmount(1000.00);
         monthlyGrocery.setPeriod(updatedPeriod);
 
+        when(monthlyGroceryRepository.findById(ID)).thenReturn(Optional.of(getRecord()));
         when(monthlyGroceryRepository.save(any())).thenReturn(monthlyGrocery);
 
         //when
@@ -98,6 +111,7 @@ class MonthlyGroceryServiceImplTest {
 
         //given
         Integer idToDelete = Integer.valueOf(1);
+        when(monthlyGroceryRepository.findById(idToDelete)).thenReturn(Optional.of(getRecord()));
 
         //when
         monthlyGroceryService.deleteById(idToDelete);
