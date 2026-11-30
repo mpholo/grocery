@@ -13,8 +13,22 @@
     restart: always
     depends_on:
       - grocery_db
+    # Reads the same .env used by the rest of the stack (compose substitutes
+    # ${VAR} from it). These are the auth/mail/superadmin settings the app needs.
     environment:
       - SPRING_PROFILES_ACTIVE=postgres
+      # --- Auth / JWT ---
+      - JWT_SECRET=${JWT_SECRET}
+      - APP_PUBLIC_URL=${APP_PUBLIC_URL:-https://grocery.dliving.co.za}
+      # --- Superadmin bootstrap (approver account) ---
+      - SUPERADMIN_USERNAME=${SUPERADMIN_USERNAME}
+      - SUPERADMIN_PASSWORD=${SUPERADMIN_PASSWORD}
+      - SUPERADMIN_EMAIL=${SUPERADMIN_EMAIL}
+      # --- Email (same hmailplus SMTP as the rental app) ---
+      - MAIL_HOST=${MAIL_HOST:-smtp.hmailplus.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-rentals@dliving.co.za}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
       # The postgres profile already defaults to grocery_db:5432/grocery with
       # user/pass postgres/postgres. Uncomment to override via env instead:
       # - SPRING_DATASOURCE_URL=jdbc:postgresql://grocery_db:5432/grocery
