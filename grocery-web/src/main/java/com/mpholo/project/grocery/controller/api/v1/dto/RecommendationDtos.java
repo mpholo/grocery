@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
 
 /** Request/response bodies for /api/recommendations. */
@@ -14,8 +15,10 @@ public final class RecommendationDtos {
 
     @Data
     public static class ShareRequest {
+        @NotBlank
         private String productName;
         private double price;
+        @NotBlank
         private String store;
         private String note;
     }

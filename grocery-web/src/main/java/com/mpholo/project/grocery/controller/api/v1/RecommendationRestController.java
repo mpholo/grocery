@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -36,7 +37,7 @@ public class RecommendationRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RecommendationResponse share(@RequestBody ShareRequest req) {
+    public RecommendationResponse share(@Valid @RequestBody ShareRequest req) {
         return RecommendationResponse.from(
                 recommendationService.share(req.getProductName(), req.getPrice(), req.getStore(), req.getNote()));
     }

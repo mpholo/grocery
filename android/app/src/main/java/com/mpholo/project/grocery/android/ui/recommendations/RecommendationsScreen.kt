@@ -252,7 +252,7 @@ private fun ShareDealDialog(
     var store by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     val price = priceText.toDoubleOrNull()
-    val valid = name.trim().isNotEmpty() && price != null && price >= 0.0
+    val valid = name.trim().isNotEmpty() && store.trim().isNotEmpty() && price != null && price >= 0.0
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -263,7 +263,7 @@ private fun ShareDealDialog(
                 OutlinedTextField(priceText, { priceText = it }, label = { Text("Price") }, singleLine = true,
                     isError = priceText.isNotEmpty() && price == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                OutlinedTextField(store, { store = it }, label = { Text("Store (optional)") }, singleLine = true)
+                OutlinedTextField(store, { store = it }, label = { Text("Store") }, singleLine = true)
                 OutlinedTextField(note, { note = it }, label = { Text("Note (optional)") })
             }
         },
